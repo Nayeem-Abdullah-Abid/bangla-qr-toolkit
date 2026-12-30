@@ -1,0 +1,35 @@
+{
+  "name": "bangla-qr-toolkit",
+  "version": "1.0.0",
+  "description": "Build, parse and validate Bangla QR merchant payment codes (EMVCo payloads) for Bangladesh, with errors explained in Bangla and English.",
+  "type": "module",
+  "main": "src/index.js",
+  "types": "src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "scripts": {
+    "test": "node --test",
+    "build:demo": "node scripts/build-demo.mjs",
+    "example": "node examples/basic.mjs"
+  },
+  "keywords": [
+    "bangla-qr",
+    "bangladesh",
+    "qr-payment",
+    "emvco",
+    "merchant-qr",
+    "bkash",
+    "nagad",
+    "npsb",
+    "crc16",
+    "tlv"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}

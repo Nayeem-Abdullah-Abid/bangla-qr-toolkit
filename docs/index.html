@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bangla QR generator ও parser — বাংলা QR পেমেন্ট কোড বানান, যাচাই করুন</title>
+<meta name="description" content="Free Bangla QR payment code generator, parser and validator for Bangladeshi merchants and developers. EMVCo payload, CRC check, static and dynamic codes, errors explained in Bangla and English. বাংলা QR কোড বানানো ও যাচাইয়ের ফ্রি টুল।">
+<meta property="og:title" content="Bangla QR generator ও parser">
+<meta property="og:description" content="বাংলা QR পেমেন্ট কোড বানান, স্ক্যান করা কোড পড়ুন, CRC যাচাই করুন। Build, parse and validate Bangla QR (EMVCo) merchant payloads.">
+<meta property="og:type" content="website">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Bangla QR Toolkit","applicationCategory":"FinanceApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"BDT"},"description":"Bangla QR payment code generator, parser and validator for Bangladeshi merchants and developers."}
+</script>
+<style>
+  :root { color-scheme: light; --ink:#17201a; --muted:#5a6a5f; --line:#d8e0d9; --accent:#0b6e3f; --bg:#f6f8f6; --card:#fff; --bad:#b3261e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, "Hind Siliguri", sans-serif; background:var(--bg); color:var(--ink); line-height:1.55; }
+  main { max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 1.7rem; margin: 8px 0 4px; }
+  h2 { font-size: 1.15rem; margin: 0 0 12px; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  .grid { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; }
+  label { display:block; font-size:.9rem; margin:12px 0 4px; }
+  label:first-of-type { margin-top:0; }
+  input, textarea { width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px; font:inherit; background:#fff; }
+  textarea { min-height:96px; word-break:break-all; }
+  .hint { font-size:.82rem; color:var(--muted); margin:4px 0 0; }
+  button { margin-top:16px; background:var(--accent); color:#fff; border:0; border-radius:8px; padding:10px 18px; font:inherit; cursor:pointer; }
+  button.secondary { background:#fff; color:var(--accent); border:1px solid var(--accent); }
+  .payload { font-family: ui-monospace, monospace; font-size:.82rem; word-break:break-all; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:10px; margin-top:14px; }
+  #qrWrap { text-align:center; margin-top:14px; }
+  #qrWrap canvas { max-width:260px; width:100%; height:auto; border:1px solid var(--line); border-radius:8px; }
+  ul.result { margin:12px 0 0; padding-left:20px; }
+  .err { color:var(--bad); }
+  .ok { color:var(--accent); font-weight:600; }
+  .note { margin-top:20px; font-size:.9rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Bangla QR generator ও parser</h1>
+  <p class="sub">দোকানের জন্য বাংলা QR পেমেন্ট কোড বানান, আর স্ক্যান করা কোডের ভেতরে কী আছে তা পড়ে যাচাই করুন। Build a Bangla QR merchant code, or paste a scanned payload and check it.</p>
+
+  <div class="grid">
+    <section aria-labelledby="genTitle">
+      <h2 id="genTitle">কোড বানান (Generate)</h2>
+      <form id="genForm">
+        <label for="guid">Scheme GUID</label>
+        <input id="guid" required placeholder="com.example.pay" autocomplete="off">
+        <p class="hint">ব্যাংক/ওয়ালেট কোম্পানি (acquirer) যে GUID দিয়েছে সেটা বসান। আগের ইস্যু করা কোড থাকলে ডানদিকের parser-এ বসালেই GUID ও মার্চেন্ট আইডি দেখা যাবে।</p>
+        <label for="merchantId">Merchant ID (মার্চেন্ট আইডি)</label>
+        <input id="merchantId" required placeholder="MRC-100234" autocomplete="off">
+        <label for="merchantName">Merchant name (সর্বোচ্চ ২৫ অক্ষর, ইংরেজিতে)</label>
+        <input id="merchantName" required maxlength="25" placeholder="RAHIM STORE" autocomplete="off">
+        <label for="alternateName">বাংলা নাম (ঐচ্ছিক)</label>
+        <input id="alternateName" placeholder="রহিম স্টোর" autocomplete="off">
+        <label for="merchantCity">City (শহর, সর্বোচ্চ ১৫ অক্ষর)</label>
+        <input id="merchantCity" required maxlength="15" placeholder="DHAKA" autocomplete="off">
+        <label for="mcc">MCC (মার্চেন্ট ক্যাটাগরি কোড, ৪ অঙ্ক)</label>
+        <input id="mcc" inputmode="numeric" maxlength="4" placeholder="5411" autocomplete="off">
+        <label for="amount">Amount টাকা (খালি রাখলে স্ট্যাটিক কোড)</label>
+        <input id="amount" inputmode="decimal" placeholder="250.00" autocomplete="off">
+        <label for="billNumber">Bill / invoice no. (ঐচ্ছিক)</label>
+        <input id="billNumber" placeholder="INV-42" autocomplete="off">
+        <button type="submit">QR কোড বানান</button>
+      </form>
+      <div id="genOut" hidden>
+        <div id="qrWrap"></div>
+        <p class="payload" id="genPayload"></p>
+        <button type="button" class="secondary" id="copyBtn">Payload কপি করুন</button>
+        <button type="button" class="secondary" id="downloadBtn">PNG ডাউনলোড</button>
+      </div>
+      <p class="err" id="genError" role="alert"></p>
+    </section>
+
+    <section aria-labelledby="parseTitle">
+      <h2 id="parseTitle">কোড যাচাই করুন (Parse &amp; validate)</h2>
+      <form id="parseForm">
+        <label for="payloadIn">স্ক্যান করা payload বসান</label>
+        <textarea id="payloadIn" required placeholder="00020101021126...6304XXXX" spellcheck="false"></textarea>
+        <p class="hint">QR স্ক্যানার অ্যাপে কোডটা স্ক্যান করলে যে লম্বা লেখাটা পাবেন, সেটাই এখানে বসান।</p>
+        <button type="submit">পড়ুন ও যাচাই করুন</button>
+      </form>
+      <div id="parseOut"></div>
+    </section>
+  </div>
+
+  <p class="note">মনে রাখবেন: মার্চেন্ট আইডি ও GUID ইস্যু করে আপনার ব্যাংক, MFS বা PSP। নিজে বানানো কোড কোনো অ্যাপ নাও নিতে পারে, তাই ছাপানোর আগে ছোট অঙ্কে পরীক্ষা করুন। আপনার প্রোভাইডার কোড দিয়ে থাকলে সেটাই ব্যবহার করুন, এই টুল দিয়ে শুধু যাচাই বা বিলভিত্তিক ডায়নামিক কোড বানান। এই টুলটি Bangladesh Bank-এর অফিসিয়াল কিছু নয়।</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
